@@ -1,19 +1,28 @@
-const APP_NAME = "Relay";
+import eventStore from "./services/eventStore.js";
 
-const environment = process.argv[2] || "development";
+const eventStore1 = eventStore();
+const event1 = eventStore1.createEvent("order.created", {
+    orderId: "ORD-123"
+});
 
-function displayStartupInformation() {
-  console.log("================================");
-  console.log(`       ${APP_NAME.toUpperCase()}`);
-  console.log("================================");
+const event2 = eventStore1.createEvent("order.awaiting",{
+    orderId : " ORD-453"
+});
 
-  console.log(`Environment : ${environment}`);
-  console.log(`Node Version: ${process.version}`);
-  console.log(`Platform    : ${process.platform}`);
-  console.log(`Process ID  : ${process.pid}`);
-  console.log(`Started At  : ${new Date().toISOString()}`);
+const event3 = eventStore1.createEvent("order.pending",{
+    orderId : " ORD-222"
+});
 
-  console.log("================================");
-}
+const event4 = eventStore1.createEvent("order.awaiting",{
+    orderId : " ORD-111"
+});
 
-displayStartupInformation();
+const event5 = eventStore1.createEvent("order.created",{
+    orderId : " ORD-999"
+});
+
+console.log(eventStore1.getEventById("event-1"));
+console.log(eventStore1.getEventById("event-9")); // undefined
+console.log(eventStore1.events); // undefined
+
+console.log(eventStore1.getAllEvents());
