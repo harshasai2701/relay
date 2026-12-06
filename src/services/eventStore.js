@@ -13,6 +13,8 @@ function eventStore() {
         createdAt: new Date().toISOString(),
       };
       events.push(event);
+      
+      return event;
     },
 
     getEventById(eventId){
