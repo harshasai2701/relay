@@ -1,0 +1,63 @@
+Callbacks
+
+A function passed into another function, to be invoked later (often after async work completes).
+Node uses them for async I/O (e.g. fs.readFile(path, callback)) — non-blocking, lets the rest of the code run immediately.
+Problem: nesting multiple callbacks → "callback hell" (deep indentation, scattered error handling).
+
+Event Loop
+
+JS is single-threaded — one call stack, one thing executes at a time.
+Slow work (I/O, timers, network) is offloaded to background (libuv/Web APIs); a callback is registered for when it's done.
+Event loop continuously checks: is the call stack empty? If yes, pull the next ready callback from the queue and run it.
+Two queues, priority order: microtasks (Promise .then, async/await continuations) always fully drain before macrotasks (setTimeout, I/O callbacks).
+Mental model: one chef (thread), helpers handle slow prep in background, manager (event loop) hands the chef the next ready order — microtask orders served before macrotask orders.
+
+Promises
+
+An object representing a future result of async work. States: pending → fulfilled (resolved) or pending → rejected — settles once, never changes after.
+Created via new Promise((resolve, reject) => {...}).
+Consumed via .then(onFulfilled), .catch(onRejected), .finally(always runs).
+Chaining: each .then() returns a new Promise; returning a value passes it to the next .then(), returning a Promise auto-flattens (chain waits for it).
+One .catch() at the end catches errors from any earlier step in the chain — remaining .then()s are skipped once an error occurs.
+Combinators:
+Promise.all — waits for all, rejects fast on first failure (others still keep running in background, just not waited on).
+Promise.allSettled — waits for all regardless of outcome, never short-circuits.
+Promise.race — settles on whichever finishes first (success or failure).
+Promise.any — resolves on first success, rejects only if all fail.
+Important: rejecting early doesn't cancel other in-flight work — JS has no built-in cancellation; side effects of "losing" tasks can still happen.
+
+Async/Await
+
+Syntax sugar over Promises — reads like synchronous code.
+async function always returns a Promise.
+await pauses execution within that function until the Promise settles — doesn't block the rest of the program.
+Errors handled with normal try/catch instead of .catch().
+Same underlying mechanism as .then() chains, just more linear/readable.
+
+
+
+// console.log("A");
+// setTimeout(()=>{
+//     console.log("B");
+// },0);
+// console.log("C");
+// Output A C B - as console.logs of A,C are immediately executable
+// As setTimeOut is used in second console log, the call back will be registered to execute after the time set finishes and moves on to next executable code.
+
+
+// console.log("E");
+// Promise.resolve().then(()=>{
+//     console.log("F");
+// })
+// console.log("G");
+
+
+async function run(){
+    console.log("Hi");
+    await Promise.resolve();
+    console.log("Good Morning");
+}
+
+console.log("Greetings !");
+run();
+console.log("How can I help you ?");
