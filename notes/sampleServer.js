@@ -2,15 +2,26 @@ import http from "node:http";
 
 const PORT_NUMBER = 3000;
 const server = http.createServer((req,res)=>{
-    console.log("Method :", req.method);
-    console.log("URL :", req.url);
-    console.log("Headers :", req.headers);
+    if(req.method === "GET" && req.url === "/health"){
+        res.writeHead(200,{
+            "content-type" : "application/json",
+        });
 
-    res.writeHead(200,{
-        "content-type" : "text/plain"
+        res.end(JSON.stringify({
+            status : "healthy",
+            service : "Relay",
+        }));
+
+        return;
+    }
+
+    res.writeHead(404,{
+        "content-type" : "application/json"
     });
 
-    res.end("Request Received !");
+    res.end(JSON.stringify({
+        error : "Route not found"
+    }));
 });
 
 server.listen(PORT_NUMBER,()=>{
