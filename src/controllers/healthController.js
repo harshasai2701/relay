@@ -1,13 +1,9 @@
-function healthController(req,res){
-    res.writeHead(200, {
-      "content-type": "application/json",
-    });
-    res.end(
-      JSON.stringify({
-        status: "healthy",
-      }),
-    );
-    return;
-};
+import sendJsonResponse from "../utils/sendJsonResponse.js";
+
+function healthController(req, res) {
+  sendJsonResponse(res, 200, {
+    status: "healthy",
+  });
+}
 
 export default healthController;
