@@ -36,3 +36,38 @@ test("Search for a non existing event id ",()=>{
     store.createEvent("creation",{ orderId : orderIdTest});
     assert.equal(store.getEventById("event-999"), undefined);
 })
+
+
+test("Changing copied event status doesn't change the original", () => {
+    const store = eventStore();
+    store.createEvent("creation", { orderId: "ORD124" });
+    const copiedEvent = store.getEventById("event-1");
+    copiedEvent.status = "approved";
+    const originalEvent = store.getEventById("event-1");
+    assert.equal(originalEvent.status, "pending");
+    assert.equal(copiedEvent.status, "approved");
+});
+
+test("Changing copied payload doesn't change the original", () => {
+    const store = eventStore();
+    store.createEvent("creation", { orderId: "ORD124" });
+    const copiedEvent = store.getEventById("event-1");
+    copiedEvent.payload.orderId = "ORD1";
+    const originalEvent = store.getEventById("event-1");
+    assert.equal(originalEvent.payload.orderId, "ORD124");
+    assert.equal(copiedEvent.payload.orderId, "ORD1");
+});
+
+test("Modifying input payload doesn't change stored event", () => {
+    const store = eventStore();
+
+    const payload = { orderId: "ORD124" };
+
+    store.createEvent("creation", payload);
+
+    payload.orderId = "ORD999";
+
+    const event = store.getEventById("event-1");
+
+    assert.equal(event.payload.orderId, "ORD124");
+});

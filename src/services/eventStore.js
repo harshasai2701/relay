@@ -8,23 +8,23 @@ function eventStore() {
       const event = {
         id: generateEventId(),
         type: type,
-        payload: payload,
+        payload: structuredClone(payload),
         status: "pending",
         createdAt: new Date().toISOString(),
       };
-      events.push(event);
-      
-      return event;
+      events.push(event);      
+      return structuredClone(event);;
     },
 
-    getEventById(eventId){
-        return events.find((event=> event.id === eventId));
+    getEventById(eventId) {
+      const event = events.find((event) => event.id === eventId);
+      return event ? structuredClone(event) : undefined;
     },
 
     getAllEvents() {
-        return events.map(event => ({ ...event }));
-    }
+      return events.map((event) => structuredClone(event));
+    },
   };
-};
+}
 
 export default eventStore;
