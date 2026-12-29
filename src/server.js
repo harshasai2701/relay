@@ -1,12 +1,10 @@
 import http from "node:http";
-import eventStore from "../src/services/eventStore.js";
 import router from "./routes/router.js";
 
 const PORT_NUMBER = 3000;
 
-const store = eventStore();
 const server = http.createServer((req, res) => {
-  router(req,res,store);
+  router(req,res);
 });
 
 server.listen(PORT_NUMBER, () => {

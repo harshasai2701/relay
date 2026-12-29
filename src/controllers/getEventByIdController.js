@@ -1,14 +1,16 @@
+import { getEventById } from "../repositories/eventRepository.js";
 import sendJsonResponse from "../utils/sendJsonResponse.js";
 
-function getEventByIdController(req, res, eventStore) {
+
+async function getEventByIdController(req, res) {
   try {
     const url = new URL(req.url, "http://localhost:3000");
     const urlDetails = url.pathname.match(/^\/events\/([^/]+)$/);
     const id = urlDetails[1];
 
-    const eventDetails = eventStore.getEventById(id);
+    const eventDetails = await getEventById(id)
 
-    if (eventDetails) {
+    if (eventDetails!== undefined) {
       sendJsonResponse(res, 200, {
         message: `Event Retrieved with id ${id}`,
         eventDetails,
@@ -19,6 +21,7 @@ function getEventByIdController(req, res, eventStore) {
       });
     }
   } catch (error) {
+    console.error("Get event controller error ", error);
     sendJsonResponse(res, 500, {
       message: "Internal Server Error",
     });

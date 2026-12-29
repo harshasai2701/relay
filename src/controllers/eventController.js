@@ -1,29 +1,38 @@
 import parseRequestBody from "../utils/parseRequestBody.js";
 import sendJsonResponse from "../utils/sendJsonResponse.js";
+import {createEvent} from "../repositories/eventRepository.js";
+import { randomUUID } from "node:crypto";
+import AppError from "../utils/AppError.js";
 
-async function eventController(req, res, store) {
+async function eventController(req, res) {
 
   try {
     const parsedData = await parseRequestBody(req);
     console.log("Body recieved : ", parsedData);
     if (!parsedData.type || !parsedData.payload) {
-      sendJsonResponse(res,400,{
-        message : "Type and Payload are required",
-      });
-
-      return;
+      throw new AppError("Type and Payload are required", 400);
+    }
+    
+    const event = {
+      id : randomUUID(),
+      type : parsedData.type,
+      payload : parsedData.payload,
     }
 
-    const event = store.createEvent(parsedData.type, parsedData.payload);
+    const result = await createEvent(event);
     sendJsonResponse(res,201,{
       message : "Event Created",
-      event
+      result
     });
   } catch (error) {
-    sendJsonResponse(res,400,{
-        message : "Bad Request",
+    console.error("Event controller error : ", error);
+    const statusCode = error.statusCode || 500;
+    sendJsonResponse(res, statusCode, {
+        message: statusCode === 500
+            ? "Internal Server Error"
+            : error.message
     });
-  }
+}
 };
 
 export default eventController;
