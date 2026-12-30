@@ -1,12 +1,12 @@
 import parseRequestBody from "../utils/parseRequestBody.js";
 import sendJsonResponse from "../utils/sendJsonResponse.js";
-import eventService from "../services/eventService.js";
+import createEventService from "../services/eventService.js";
 
 async function eventController(req, res) {
 
   try {
     const parsedData = await parseRequestBody(req);
-    const result = await eventService(parsedData);
+    const result = await createEventService(parsedData);
     sendJsonResponse(res,201,{
       message : "Event Created",
       result

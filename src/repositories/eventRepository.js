@@ -37,5 +37,16 @@ async function getEventById(id) {
     }
 }
 
+async function getPendingEvents() {
+    try{
+        const result = await pool.query(`SELECT * FROM events WHERE status='pending' ORDER BY created_at ASC`);
+        return result.rows;
+    }
+    catch(error){
+        console.error("Error : ",error.message);
+        throw error;
+    }
+}
 
-export { createEvent, getAllEvents, getEventById };
+
+export { createEvent, getAllEvents, getEventById , getPendingEvents };
