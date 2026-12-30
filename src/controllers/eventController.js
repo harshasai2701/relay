@@ -1,25 +1,12 @@
 import parseRequestBody from "../utils/parseRequestBody.js";
 import sendJsonResponse from "../utils/sendJsonResponse.js";
-import {createEvent} from "../repositories/eventRepository.js";
-import { randomUUID } from "node:crypto";
-import AppError from "../utils/AppError.js";
+import eventService from "../services/eventService.js";
 
 async function eventController(req, res) {
 
   try {
     const parsedData = await parseRequestBody(req);
-    console.log("Body recieved : ", parsedData);
-    if (!parsedData.type || !parsedData.payload) {
-      throw new AppError("Type and Payload are required", 400);
-    }
-    
-    const event = {
-      id : randomUUID(),
-      type : parsedData.type,
-      payload : parsedData.payload,
-    }
-
-    const result = await createEvent(event);
+    const result = await eventService(parsedData);
     sendJsonResponse(res,201,{
       message : "Event Created",
       result
