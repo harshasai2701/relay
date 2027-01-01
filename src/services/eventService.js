@@ -1,6 +1,9 @@
 import {
   createEvent,
   getPendingEvents,
+  claimPendingEvents,
+  markEventAsDelivered,
+  markEventAsFailed
 } from "../repositories/eventRepository.js";
 import AppError from "../utils/AppError.js";
 import { randomUUID } from "node:crypto";
@@ -23,4 +26,16 @@ async function getPendingEventsService() {
     return getPendingEvents();
 }
 
-export {createEventService, getPendingEventsService} ;
+async function claimPendingEventsService(batchSize, workerId) {
+    return claimPendingEvents(batchSize, workerId);
+}
+
+async function markEventAsDeliveredService(eventId, workerId){
+  return markEventAsDelivered(eventId, workerId);
+}
+
+async function markEventAsFailedService(eventId, workerId, errorMessage) {
+  return markEventAsFailed(eventId, workerId, errorMessage);
+}
+
+export {createEventService, getPendingEventsService, claimPendingEventsService, markEventAsDeliveredService, markEventAsFailedService} ;
