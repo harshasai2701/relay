@@ -7,7 +7,7 @@ function parseRequestBody(req){
     });
 
     req.on("end",()=>{
-        console.log("Raw req body : ", JSON.stringify(body));
+        //console.log("Raw req body : ", JSON.stringify(body));
         try{
             resolve(JSON.parse(body));
         }
